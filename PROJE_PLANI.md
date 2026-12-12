@@ -20,3 +20,5 @@ Sistemde üç temel kullanıcı rolü ve bu rollere ait yetkiler bulunacaktır:
 1. Veritabanı modellerinin ve Entity Framework Core bağlantısının kurulması.
 2. Üçlü rol tabanlı kimlik doğrulama (Admin, Veteriner, Üye) yetkilendirmelerinin ayarlanması.
 3. Yönetim, veteriner hekim ve hasta sahibi panellerinin Bootstrap 5 ile tasarlanması.
+4. Dış sistemler ve istemcilerle veri alışverişi için REST API uç noktalarının geliştirilmesi.
+5. Yapay zeka asistanlarının klinik verileriyle (randevu, hasta ve aşı kayıtları) etkileşime geçebilmesi için MCP (Model Context Protocol) sunucusunun entegre edilmesi.
