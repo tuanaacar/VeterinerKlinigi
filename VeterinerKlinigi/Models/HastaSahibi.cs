@@ -23,5 +23,7 @@ namespace VeterinerKlinigi.Models
         public string? Adres { get; set; }
 
         public string? IdentityUserId { get; set; }
+        public ICollection<Hayvan>? Hayvanlar { get; set; }
+
     }
 }

@@ -23,5 +23,7 @@ namespace VeterinerKlinigi.Models
         [Column(TypeName = "decimal(18,2)")]
         [Display(Name = "Ücret (TL)")]
         public decimal Ucret { get; set; }
+                public ICollection<Randevu>? Randevular { get; set; }
+
     }
 }
