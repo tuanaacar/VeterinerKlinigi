@@ -22,6 +22,6 @@ namespace VeterinerKlinigi.Models
 
         public ICollection<VeterinerMusaitlik>? MusaitlikSaatleri { get; set; }
         public ICollection<Randevu>? Randevular { get; set; }
-
+        public ICollection<Hizmet>? Hizmetler {get; set;}
     }
 }

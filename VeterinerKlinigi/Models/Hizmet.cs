@@ -24,6 +24,6 @@ namespace VeterinerKlinigi.Models
         [Display(Name = "Ücret (TL)")]
         public decimal Ucret { get; set; }
                 public ICollection<Randevu>? Randevular { get; set; }
-
+                public ICollection<Veteriner>? Veterinerler { get; set;}
     }
 }

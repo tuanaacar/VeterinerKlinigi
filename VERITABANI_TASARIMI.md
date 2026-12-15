@@ -20,7 +20,7 @@ Veteriner Kliniği Randevu ve Hasta Takip Sistemi için planlanan temel veritaba
 
 - **Hizmet:** Klinikte sunulan hizmetlerin (muayene, aşı, kısırlaştırma vb.) adını, açıklamasını, süresini ve ücretini tutar.
 
-- **Randevu:** Randevu tarihi, saati, durumu (Bekliyor, Onaylandı, Tamamlandı, İptal) ve hekim notlarını tutar.
+- **Randevu:** Randevu tarihi, saati, durumu (Bekliyor, Onaylandı, Reddedildi, Tamamlandı, İptal) ve hekim notlarını tutar.
 
 - **AsiKaydi:** Hayvanlara yapılan aşıların adını, uygulama tarihini ve sonraki doz tarihini tutar.
 
