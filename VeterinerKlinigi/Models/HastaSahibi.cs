@@ -11,7 +11,7 @@ namespace VeterinerKlinigi.Models
         public string AdSoyad { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Telefon numarası zorunludur.")]
-        [Phone(ErrorMessage = "Geçerli bir telefon numarası giriniz.")]
+        [RegularExpression(@"^0[0-9]{10}$", ErrorMessage = "Telefon numarası 0 ile başlamalı ve 11 haneli olmalıdır (örn. 05321234567).")]
         [Display(Name = "Telefon")]
         public string Telefon { get; set; } = string.Empty;
 
