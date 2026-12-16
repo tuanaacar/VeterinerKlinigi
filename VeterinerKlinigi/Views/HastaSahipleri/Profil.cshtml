@@ -1,0 +1,26 @@
+@model VeterinerKlinigi.Models.HastaSahibi
+
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<h1>Profilim</h1>
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Ad Soyad</dt>
+    <dd class="col-sm-9">@Model.AdSoyad</dd>
+    <dt class="col-sm-3">Telefon</dt>
+    <dd class="col-sm-9">@Model.Telefon</dd>
+    <dt class="col-sm-3">E-Posta</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+    <dt class="col-sm-3">Adres</dt>
+    <dd class="col-sm-9">@Model.Adres</dd>
+</dl>
+
+<a asp-action="ProfilDuzenle" class="btn btn-primary">Profili Düzenle</a>
+<a asp-controller="Hayvanlar" asp-action="Index" class="btn btn-secondary">Evcil Hayvanlarım</a>

@@ -1,0 +1,31 @@
+@model IEnumerable<VeterinerKlinigi.Models.HastaSahibi>
+
+@{
+    ViewData["Title"] = "Hasta Sahipleri";
+}
+
+<h1>Hasta Sahipleri</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Ad Soyad</th>
+            <th>Telefon</th>
+            <th>E-Posta</th>
+            <th>Adres</th>
+            <th>Hayvan Sayısı</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.AdSoyad</td>
+                <td>@item.Telefon</td>
+                <td>@item.Email</td>
+                <td>@item.Adres</td>
+                <td>@(item.Hayvanlar?.Count ?? 0)</td>
+            </tr>
+        }
+    </tbody>
+</table>
