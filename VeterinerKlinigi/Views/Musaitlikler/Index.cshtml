@@ -1,0 +1,37 @@
+﻿@model IEnumerable<VeterinerKlinigi.Models.VeterinerMusaitlik>
+
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+}
+
+<h1>Müsaitlik Saatleri</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Yeni Müsaitlik Ekle</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Veteriner Hekim</th>
+            <th>Gün</th>
+            <th>Başlangıç</th>
+            <th>Bitiş</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Veteriner?.AdSoyad</td>
+                <td>@item.GunAdi</td>
+                <td>@Html.DisplayFor(m => item.BaslangicSaati)</td>
+                <td>@Html.DisplayFor(m => item.BitisSaati)</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
