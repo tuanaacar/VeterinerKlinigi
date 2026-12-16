@@ -12,10 +12,12 @@ namespace VeterinerKlinigi.Controllers;
 public class MusaitliklerController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly IConfiguration _configuration;
 
-    public MusaitliklerController(ApplicationDbContext context)
+    public MusaitliklerController(ApplicationDbContext context, IConfiguration configuration)
     {
         _context = context;
+        _configuration = configuration;
     }
 
     // GET: Musaitlikler
@@ -46,7 +48,20 @@ public class MusaitliklerController : Controller
     public async Task<IActionResult> Create([Bind("Id,VeterinerId,Gun,BaslangicSaati,BitisSaati")] VeterinerMusaitlik musaitlik)
     {
         await KurallariKontrolEt(musaitlik);
+        var klinik = _configuration.GetSection("Klinik").Get<KlinikAyarlari>()!;
 
+        if (klinik.KapaliGunler.Contains(musaitlik.Gun))
+        {
+            ModelState.AddModelError(nameof(musaitlik.Gun), "Klinik bu gün kapalıdır.");
+        }
+
+        if (musaitlik.BaslangicSaati < klinik.AcilisSaati || musaitlik.BitisSaati > klinik.KapanisSaati)
+        {
+            ModelState.AddModelError(string.Empty,
+                "Müsaitlik saatleri kliniğin çalışma saatleri (" +
+                klinik.AcilisSaati.ToString("hh\\:mm") + " - " + klinik.KapanisSaati.ToString("hh\\:mm") +
+                ") içinde olmalıdır.");
+        }
         if (ModelState.IsValid)
         {
             _context.Add(musaitlik);

@@ -1,8 +1,60 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using System.Globalization
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var klinik = ViewBag.Klinik as VeterinerKlinigi.Models.KlinikAyarlari;
+    var hizmetler = ViewBag.Hizmetler as List<VeterinerKlinigi.Models.Hizmet>;
+    var turkce = CultureInfo.GetCultureInfo("tr-TR");
+    var gunler = Enum.GetValues<DayOfWeek>().OrderBy(g => ((int)g + 6) % 7);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center mb-4">
+    <h1 class="display-5">@klinik?.Ad</h1>
+    <p class="lead">Evcil dostlarınız için online randevu sistemi</p>
+    <a asp-controller="Randevular" asp-action="Create" class="btn btn-primary btn-lg">Randevu Al</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <h4>Çalışma Saatleri</h4>
+        <table class="table table-sm">
+            @foreach (var gun in gunler)
+            {
+                <tr>
+                    <td>@turkce.DateTimeFormat.GetDayName(gun)</td>
+                    <td class="text-end">
+                        @if (klinik!.KapaliGunler.Contains(gun))
+                        {
+                            <span class="text-danger">Kapalı</span>
+                        }
+                        else
+                        {
+                            @(klinik.AcilisSaati.ToString("hh\\:mm") + " - " + klinik.KapanisSaati.ToString("hh\\:mm"))
+                        }
+                    </td>
+                </tr>
+            }
+        </table>
+    </div>
+    <div class="col-md-7">
+        <h4>Hizmetlerimiz</h4>
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>Hizmet</th>
+                    <th>Süre</th>
+                    <th class="text-end">Ücret</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hizmet in hizmetler!)
+                {
+                    <tr>
+                        <td>@hizmet.Ad</td>
+                        <td>@hizmet.SureDakika dk</td>
+                        <td class="text-end">@hizmet.Ucret.ToString("N2", turkce) TL</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>
