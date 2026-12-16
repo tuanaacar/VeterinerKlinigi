@@ -1,0 +1,69 @@
+﻿@{
+    ViewData["Title"] = "Randevu Al";
+    var saatler = ViewBag.Saatler as List<SelectListItem>;
+}
+
+<h1>Randevu Al</h1>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Create" method="get">
+            <div class="mb-2">
+                <label class="form-label">Evcil Hayvan</label>
+                <select name="hayvanId" class="form-select" asp-items="(SelectList)ViewBag.Hayvanlar" onchange="this.form.submit()">
+                    <option value="">Seçiniz</option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <label class="form-label">Hizmet</label>
+                <select name="hizmetId" class="form-select" asp-items="(SelectList)ViewBag.Hizmetler" required onchange="this.form.submit()">
+                    <option value="">Seçiniz</option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <label class="form-label">Veteriner Hekim</label>
+                <select name="veterinerId" class="form-select" asp-items="(SelectList)ViewBag.Veterinerler" required onchange="this.form.submit()">
+                    <option value="">Seçiniz</option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <label class="form-label">Tarih</label>
+                <input type="date" name="tarih" class="form-control" value="@ViewBag.Tarih" required onchange="document.getElementById('saatFormu')?.remove()" />
+            </div>
+            <button type="submit" class="btn btn-secondary">Uygun Saatleri Göster</button>
+        </form>
+
+        @if (saatler != null)
+        {
+            <hr />
+            @if (saatler.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    Bu gün için uygun saat bulunamadı. Veterinerin bu hizmeti verdiğinden ve o gün çalıştığından emin olun ya da başka bir gün deneyin.
+                </div>
+            }
+            else
+            {
+                <form asp-action="Create" method="post" id="saatFormu">
+                    <input type="hidden" name="HayvanId" value="@Context.Request.Query["hayvanId"]" />
+                    <input type="hidden" name="HizmetId" value="@Context.Request.Query["hizmetId"]" />
+                    <input type="hidden" name="VeterinerId" value="@Context.Request.Query["veterinerId"]" />
+                    <div class="mb-2">
+                        <label class="form-label">Uygun Saatler</label>
+                        <select name="RandevuTarihi" class="form-select" asp-items="saatler"></select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Randevu Al</button>
+                </form>
+            }
+        }
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index">Randevularıma Dön</a>
+</div>

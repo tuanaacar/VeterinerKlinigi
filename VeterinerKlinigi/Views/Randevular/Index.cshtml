@@ -1,0 +1,39 @@
+﻿@model IEnumerable<VeterinerKlinigi.Models.Randevu>
+
+@{
+    ViewData["Title"] = "Randevular";
+}
+
+<h1>Randevular</h1>
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Yeni Randevu Al</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Tarih / Saat</th>
+            <th>Evcil Hayvan</th>
+            <th>Hizmet</th>
+            <th>Veteriner Hekim</th>
+            <th>Durum</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@item.Hayvan?.Ad</td>
+                <td>@item.Hizmet?.Ad</td>
+                <td>@item.Veteriner?.AdSoyad</td>
+                <td>@item.Durum</td>
+            </tr>
+        }
+    </tbody>
+</table>
