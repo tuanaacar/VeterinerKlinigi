@@ -37,6 +37,16 @@
                                     <a class="nav-link text-dark" asp-controller="HastaSahipleri" asp-action="Profil">Profilim</a>
                                 </li>
                             }
+                                                        @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="AsiKayitlari" asp-action="Index">Aşı Kayıtları</a>
+                                </li>
+                            }
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="HastaSahipleri" asp-action="McpAnahtari">MCP Anahtarım</a>
+                            </li>
+
                         }
                         @if (User.IsInRole("Admin"))
                         {

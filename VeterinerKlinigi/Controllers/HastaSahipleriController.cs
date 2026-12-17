@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Models;
+using System.Security.Cryptography;
+using VeterinerKlinigi.Mcp;
 
 namespace VeterinerKlinigi.Controllers;
 
@@ -98,6 +100,32 @@ public class HastaSahipleriController : Controller
 
         TempData["Mesaj"] = "Profiliniz güncellendi.";
         return RedirectToAction(nameof(Profil));
+    }
+    // GET: HastaSahipleri/McpAnahtari
+    public async Task<IActionResult> McpAnahtari()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici == null) return NotFound();
+
+        ViewBag.Anahtar = await _userManager.GetAuthenticationTokenAsync(
+            kullanici, McpAnahtariHandler.Saglayici, McpAnahtariHandler.TokenAdi);
+        return View();
+    }
+
+    // POST: HastaSahipleri/McpAnahtariOlustur
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> McpAnahtariOlustur()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici == null) return NotFound();
+
+        var anahtar = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        await _userManager.SetAuthenticationTokenAsync(
+            kullanici, McpAnahtariHandler.Saglayici, McpAnahtariHandler.TokenAdi, anahtar);
+
+        TempData["Mesaj"] = "Yeni MCP anahtarı oluşturuldu. Eski anahtar artık çalışmaz.";
+        return RedirectToAction(nameof(McpAnahtari));
     }
 
     private string? KullaniciId()

@@ -1,0 +1,50 @@
+@model IEnumerable<VeterinerKlinigi.Models.AsiKaydi>
+
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+    int? hayvanId = ViewBag.HayvanId;
+}
+
+<h1>Aşı Kayıtları</h1>
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+
+<p>
+    <a asp-action="Create" asp-route-hayvanId="@hayvanId" class="btn btn-primary">Yeni Aşı Kaydı</a>
+    @if (hayvanId != null)
+    {
+        <a asp-action="Index" class="btn btn-link">Tüm kayıtları göster</a>
+    }
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Evcil Hayvan</th>
+            <th>Sahibi</th>
+            <th>Aşı</th>
+            <th>Yapıldığı Tarih</th>
+            <th>Sonraki Doz</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td><a asp-action="Index" asp-route-hayvanId="@item.HayvanId">@item.Hayvan?.Ad</a></td>
+                <td>@item.Hayvan?.HastaSahibi?.AdSoyad</td>
+                <td>@item.AsiAdi</td>
+                <td>@item.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                <td>@item.SonrakiDozTarihi?.ToString("dd.MM.yyyy")</td>
+                <td class="text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

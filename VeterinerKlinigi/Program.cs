@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Services;
+using Microsoft.AspNetCore.Authentication;
+using VeterinerKlinigi.Mcp;
+
 
 var builder = WebApplication.CreateBuilder(args);
 var kultur = new CultureInfo("tr-TR");
@@ -32,6 +35,18 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<KullaniciVeriServisi>();
+
+// MCP sunucusu
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtariHandler>(McpAnahtariHandler.SemaAdi, null);
+builder.Services.AddAuthorization(o =>
+    o.AddPolicy("Mcp", p => p.AddAuthenticationSchemes(McpAnahtariHandler.SemaAdi).RequireAuthenticatedUser()));
+builder.Services.AddMcpServer()
+    .WithHttpTransport(o => o.Stateless = true)
+    .WithTools<KlinikMcpAraclari>();
+
 var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
@@ -61,7 +76,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
+app.MapMcp("/mcp").RequireAuthorization("Mcp");
 app.MapRazorPages()
    .WithStaticAssets();
 

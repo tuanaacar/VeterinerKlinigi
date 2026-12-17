@@ -20,6 +20,14 @@
 </dl>
 
 <h4>Aşı Kayıtları</h4>
+@if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+{
+    <p>
+        <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-primary">Aşı Ekle</a>
+        <a asp-controller="AsiKayitlari" asp-action="Index" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-outline-secondary">Aşı kayıtlarını yönet</a>
+    </p>
+}
+
 @if (Model.AsiKayitlari == null || !Model.AsiKayitlari.Any())
 {
     <p class="text-muted">Henüz aşı kaydı yok.</p>
