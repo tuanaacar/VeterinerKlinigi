@@ -48,7 +48,7 @@ public class MusaitliklerController : Controller
     public async Task<IActionResult> Create([Bind("Id,VeterinerId,Gun,BaslangicSaati,BitisSaati")] VeterinerMusaitlik musaitlik)
     {
         await KurallariKontrolEt(musaitlik);
-
+        if (ModelState.IsValid)
         {
             _context.Add(musaitlik);
             await _context.SaveChangesAsync();
