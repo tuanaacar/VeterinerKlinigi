@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Index";
+    var hesaplar = (Dictionary<string, string?>)ViewBag.Hesaplar;
 }
 
 <h1>Index</h1>
@@ -22,6 +23,7 @@
                 @Html.DisplayNameFor(model => model.Telefon)
             </th>
             <th>Hizmetler</th>
+            <th>Kullanıcı Hesabı</th>
             <th></th>
         </tr>
     </thead>
@@ -40,6 +42,7 @@
                 </td>
                 <td>@string.Join(", ", item.Hizmetler!.Select(h => h.Ad))</td>
                 <td>
+                    <td>@(item.IdentityUserId != null && hesaplar.TryGetValue(item.IdentityUserId, out var eposta) ? eposta : "-")</td>
                     <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
                     <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
                     <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
