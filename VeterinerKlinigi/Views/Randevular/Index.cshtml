@@ -2,6 +2,19 @@
 
 @{
     ViewData["Title"] = "Randevular";
+    var admin = User.IsInRole("Admin");
+    var veteriner = User.IsInRole("Veteriner");
+}
+
+@functions {
+    string DurumRengi(string durum) => durum switch
+    {
+        "Onaylandı" => "bg-success",
+        "Reddedildi" => "bg-danger",
+        "İptal" => "bg-secondary",
+        "Tamamlandı" => "bg-primary",
+        _ => "bg-warning text-dark"
+    };
 }
 
 <h1>Randevular</h1>
@@ -10,11 +23,19 @@
 {
     <div class="alert alert-success">@TempData["Mesaj"]</div>
 }
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Yeni Randevu Al</a>
-</p>
-<table class="table">
+@if (!veteriner)
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Yeni Randevu Al</a>
+    </p>
+}
+
+<table class="table align-middle">
     <thead>
         <tr>
             <th>Tarih / Saat</th>
@@ -22,6 +43,8 @@
             <th>Hizmet</th>
             <th>Veteriner Hekim</th>
             <th>Durum</th>
+            <th>Muayene Notu</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
@@ -32,7 +55,30 @@
                 <td>@item.Hayvan?.Ad</td>
                 <td>@item.Hizmet?.Ad</td>
                 <td>@item.Veteriner?.AdSoyad</td>
-                <td>@item.Durum</td>
+                <td><span class="badge @DurumRengi(item.Durum)">@item.Durum</span></td>
+                <td>@item.MuayeneNotu</td>
+                <td class="text-nowrap">
+                    @if ((admin || veteriner) && item.Durum == "Bekliyor")
+                    {
+                        <form asp-action="Onayla" asp-route-id="@item.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                        <form asp-action="Reddet" asp-route-id="@item.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
+                        </form>
+                    }
+                    @if ((admin || veteriner) && (item.Durum == "Onaylandı" || item.Durum == "Tamamlandı"))
+                    {
+                        <a asp-action="MuayeneNotu" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Muayene Notu</a>
+                    }
+                    @if (!veteriner && (item.Durum == "Bekliyor" || item.Durum == "Onaylandı") && item.RandevuTarihi > DateTime.Now)
+                    {
+                        <form asp-action="IptalEt" asp-route-id="@item.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">İptal Et</button>
+                        </form>
+                    }
+                </td>
             </tr>
         }
     </tbody>

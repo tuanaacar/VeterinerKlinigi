@@ -76,7 +76,65 @@ public class RandevuServisi
         await _context.SaveChangesAsync();
         return null;
     }
+    public async Task<string?> DurumDegistirAsync(int randevuId, string yeniDurum, string? kullaniciId, bool adminMi)
+    {
+        var randevu = await _context.Randevular
+            .Include(r => r.Veteriner)
+            .Include(r => r.Hayvan).ThenInclude(h => h!.HastaSahibi)
+            .FirstOrDefaultAsync(r => r.Id == randevuId);
+        if (randevu == null) return "Randevu bulunamadı.";
 
+        bool kendiVeterineri = kullaniciId != null && randevu.Veteriner?.IdentityUserId == kullaniciId;
+        bool hayvaninSahibi = kullaniciId != null && randevu.Hayvan?.HastaSahibi?.IdentityUserId == kullaniciId;
+
+        switch (yeniDurum)
+        {
+            case "Onaylandı":
+            case "Reddedildi":
+                if (!adminMi && !kendiVeterineri)
+                    return "Bu randevu için yetkiniz yok.";
+                if (randevu.Durum != "Bekliyor")
+                    return "Sadece bekleyen randevular onaylanabilir veya reddedilebilir.";
+                break;
+
+            case "İptal":
+                if (!adminMi && !hayvaninSahibi)
+                    return "Bu randevu için yetkiniz yok.";
+                if (randevu.Durum != "Bekliyor" && randevu.Durum != "Onaylandı")
+                    return "Bu randevu iptal edilemez.";
+                if (randevu.RandevuTarihi <= DateTime.Now)
+                    return "Geçmiş randevular iptal edilemez.";
+                break;
+
+            default:
+                return "Geçersiz durum.";
+        }
+
+        randevu.Durum = yeniDurum;
+        await _context.SaveChangesAsync();
+        return null;
+    }
+
+    public async Task<string?> MuayeneNotuKaydetAsync(int randevuId, string? not, string? kullaniciId, bool adminMi)
+    {
+        var randevu = await _context.Randevular
+            .Include(r => r.Veteriner)
+            .FirstOrDefaultAsync(r => r.Id == randevuId);
+        if (randevu == null) return "Randevu bulunamadı.";
+
+        bool kendiVeterineri = kullaniciId != null && randevu.Veteriner?.IdentityUserId == kullaniciId;
+        if (!adminMi && !kendiVeterineri)
+            return "Bu randevu için yetkiniz yok.";
+        if (randevu.Durum != "Onaylandı" && randevu.Durum != "Tamamlandı")
+            return "Muayene notu sadece onaylanmış randevulara girilebilir.";
+        if (string.IsNullOrWhiteSpace(not))
+            return "Muayene notu boş olamaz.";
+
+        randevu.MuayeneNotu = not.Trim();
+        randevu.Durum = "Tamamlandı";
+        await _context.SaveChangesAsync();
+        return null;
+    }
     private async Task<List<(DateTime Baslangic, DateTime Bitis)>> DoluAraliklariGetirAsync(int veterinerId, DateTime gun)
     {
         var ertesiGun = gun.AddDays(1);

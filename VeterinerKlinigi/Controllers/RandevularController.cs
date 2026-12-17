@@ -30,9 +30,17 @@ public class RandevularController : Controller
             .Include(r => r.Hizmet)
             .AsQueryable();
 
-        if (!User.IsInRole("Admin"))
+        var kullaniciId = KullaniciId();
+        if (User.IsInRole("Admin"))
         {
-            var kullaniciId = KullaniciId();
+            // Admin tüm randevuları görür
+        }
+        else if (User.IsInRole("Veteriner"))
+        {
+            sorgu = sorgu.Where(r => r.Veteriner!.IdentityUserId == kullaniciId);
+        }
+        else
+        {
             sorgu = sorgu.Where(r => r.Hayvan!.HastaSahibi!.IdentityUserId == kullaniciId);
         }
 
@@ -78,6 +86,75 @@ public class RandevularController : Controller
         });
     }
 
+    // POST: Randevular/Onayla/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Veteriner")]
+    public async Task<IActionResult> Onayla(int id)
+    {
+        return await DurumDegistir(id, "Onaylandı");
+    }
+
+    // POST: Randevular/Reddet/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Veteriner")]
+    public async Task<IActionResult> Reddet(int id)
+    {
+        return await DurumDegistir(id, "Reddedildi");
+    }
+
+    // POST: Randevular/IptalEt/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> IptalEt(int id)
+    {
+        return await DurumDegistir(id, "İptal");
+    }
+
+    // GET: Randevular/MuayeneNotu/5
+    [Authorize(Roles = "Admin,Veteriner")]
+    public async Task<IActionResult> MuayeneNotu(int? id)
+    {
+        if (id == null) return NotFound();
+
+        var randevu = await _context.Randevular
+            .Include(r => r.Hayvan)
+            .Include(r => r.Hizmet)
+            .Include(r => r.Veteriner)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (randevu == null) return NotFound();
+        if (!User.IsInRole("Admin") && randevu.Veteriner?.IdentityUserId != KullaniciId()) return NotFound();
+
+        return View(randevu);
+    }
+
+    // POST: Randevular/MuayeneNotu/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin,Veteriner")]
+    public async Task<IActionResult> MuayeneNotu(int id, string? muayeneNotu)
+    {
+        var hata = await _randevuServisi.MuayeneNotuKaydetAsync(id, muayeneNotu, KullaniciId(), User.IsInRole("Admin"));
+        if (hata == null)
+        {
+            TempData["Mesaj"] = "Muayene notu kaydedildi, randevu tamamlandı.";
+            return RedirectToAction(nameof(Index));
+        }
+        TempData["Hata"] = hata;
+        return RedirectToAction(nameof(MuayeneNotu), new { id });
+    }
+
+    private async Task<IActionResult> DurumDegistir(int id, string yeniDurum)
+    {
+        var hata = await _randevuServisi.DurumDegistirAsync(id, yeniDurum, KullaniciId(), User.IsInRole("Admin"));
+        if (hata == null)
+            TempData["Mesaj"] = "Randevu durumu \"" + yeniDurum + "\" olarak güncellendi.";
+        else
+            TempData["Hata"] = hata;
+        return RedirectToAction(nameof(Index));
+    }
     private string? KullaniciId()
     {
         return User.FindFirstValue(ClaimTypes.NameIdentifier);
