@@ -1,14 +1,14 @@
 @model IEnumerable<VeterinerKlinigi.Models.Veteriner>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Veterinerler";
     var hesaplar = (Dictionary<string, string?>)ViewBag.Hesaplar;
 }
 
-<h1>Index</h1>
+<h1>Veterinerler</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">Yeni Veteriner Ekle</a>
 </p>
 <table class="table">
     <thead>
@@ -43,9 +43,9 @@
                 <td>@string.Join(", ", item.Hizmetler!.Select(h => h.Ad))</td>
                 <td>
                     <td>@(item.IdentityUserId != null && hesaplar.TryGetValue(item.IdentityUserId, out var eposta) ? eposta : "-")</td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Detay</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Sil</a>
                 </td>
             </tr>
         }
