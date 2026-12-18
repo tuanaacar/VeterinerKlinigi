@@ -31,7 +31,8 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.Password.RequireNonAlphanumeric = false;
 })
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<TurkceIdentityHatalari>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<RandevuServisi>();
